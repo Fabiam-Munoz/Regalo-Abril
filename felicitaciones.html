@@ -1,0 +1,1303 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Felicitaciones</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,700;1,500&family=Figtree:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ====== COLORES Y LETRAS: cámbialos aquí y se actualiza todo ====== */
+      :root {
+        --fondo: #12262a; /* fondo detrás del libro */
+        --portada: #1f3a3d; /* color de la portada */
+        --hoja: #f7f9f8; /* color de las páginas */
+        --acento: #f0a92e; /* amarillo de títulos y botón */
+        --rosa: #e86f6f; /* detalles */
+        --texto: #26363a; /* texto normal */
+        --suave: #dde7e4; /* fondo de fotos de prueba */
+        --letra-titulo: "Fraunces", Georgia, serif;
+        --letra-texto: "Figtree", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: var(--fondo);
+        font-family: var(--letra-texto);
+        color: var(--texto);
+        display: grid;
+        place-items: center;
+      }
+
+      .libro {
+        width: min(100vw, 420px);
+        height: min(100dvh, 780px);
+        display: flex;
+        flex-direction: column;
+        padding: max(12px, env(safe-area-inset-top)) 12px
+          max(12px, env(safe-area-inset-bottom));
+      }
+      .paginas {
+        position: relative;
+        flex: 1;
+        perspective: 1800px;
+      }
+
+      /* ====== PÁGINAS ====== */
+      .pagina {
+        position: absolute;
+        inset: 0;
+        background: var(--hoja);
+        border-radius: 4px 16px 16px 4px;
+        padding: 28px 24px;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        transform-origin: left center;
+        backface-visibility: hidden;
+        transition: transform 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+        box-shadow:
+          inset 8px 0 14px -10px rgba(0, 0, 0, 0.25),
+          0 6px 20px rgba(0, 0, 0, 0.35);
+      }
+      .pagina.volteada {
+        transform: rotateY(-180deg);
+      }
+      .pagina > :first-child {
+        margin-top: auto;
+      }
+      .pagina > :last-child {
+        margin-bottom: auto;
+      }
+
+      h1,
+      h2 {
+        font-family: var(--letra-titulo);
+        margin: 0;
+        line-height: 1.1;
+      }
+      h1 {
+        font-size: 2.6rem;
+        color: var(--acento);
+      }
+      h2 {
+        font-size: 1.7rem;
+      }
+      p {
+        margin: 0;
+        font-size: 1.05rem;
+        line-height: 1.6;
+      }
+      .pie {
+        font-family: var(--letra-titulo);
+        font-style: italic;
+        text-align: center;
+        font-size: 1rem;
+        color: #587570;
+      }
+
+      /* Portada */
+      .portada {
+        background: var(--portada);
+        color: #fff;
+        text-align: center;
+        align-items: center;
+      }
+      .portada p {
+        color: #cfe0dc;
+      }
+      .portada .sello {
+        font-size: 3rem;
+      }
+
+      /* Fotos: si no encuentra la imagen, muestra un cuadro de prueba */
+      .foto {
+        position: relative;
+        aspect-ratio: 4/5;
+        border-radius: 10px;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        background: repeating-linear-gradient(
+          45deg,
+          var(--suave) 0 10px,
+          #e9f0ee 10px 20px
+        );
+        color: #6b8a85;
+        font-size: 0.9rem;
+      }
+      .foto img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .foto.ancha {
+        aspect-ratio: 4/3;
+      }
+      .dos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .dos .foto {
+        aspect-ratio: 3/4;
+      }
+
+      /* ====== BOTONES ====== */
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 12px;
+      }
+      button {
+        font: 600 1rem var(--letra-texto);
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 20px;
+        cursor: pointer;
+      }
+      #sig {
+        background: var(--acento);
+        color: #2b2100;
+      }
+      #ant {
+        background: transparent;
+        color: #cfe0dc;
+      }
+      button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      button:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 2px;
+      }
+      .puntos {
+        display: flex;
+        gap: 6px;
+      }
+      .puntos i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #4b6a69;
+      }
+      .puntos i.on {
+        background: var(--acento);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pagina {
+          transition-duration: 0.01s;
+        }
+      }
+
+      /* codigo nuevo*/
+
+      /* Contenedor adaptable a cualquier pantalla (móvil y escritorio) */
+      .corazon-wrapper {
+        position: relative;
+        width: min(80vw, 380px);
+        aspect-ratio: 380 / 350;
+        animation: latido 1.3s infinite ease-in-out;
+        filter: drop-shadow(0 12px 24px rgba(220, 20, 60, 0.65));
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* Animación realista de doble latido */
+      @keyframes latido {
+        0% {
+          transform: scale(1);
+        }
+        14% {
+          transform: scale(1.07);
+        }
+        28% {
+          transform: scale(1);
+        }
+        42% {
+          transform: scale(1.07);
+        }
+        70% {
+          transform: scale(1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      /* Pausa el latido al pasar el cursor o tocar en móvil */
+      .corazon-wrapper:hover,
+      .corazon-wrapper:active {
+        animation-play-state: paused;
+      }
+
+      /* Recorte exacto en forma de corazón */
+      .corazon-forma {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background-color: #dc143c; /* Rojo Escarlata */
+        clip-path: url(#clip-corazon);
+      }
+
+      /* Carrusel de imágenes */
+      .carrusel {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+
+      .slide {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 0.8s ease-in-out;
+      }
+
+      .slide.activo {
+        opacity: 1;
+      }
+
+      /* Capa de tinte rojo escarlata semitransparente */
+      .filtro-escarlata {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle,
+          rgba(220, 20, 60, 0.25) 20%,
+          rgba(178, 10, 44, 0.65) 100%
+        );
+        pointer-events: none;
+      }
+
+      /* Título encima del corazón escalable */
+      .titulo-corazon {
+        position: absolute;
+        top: 44%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 72%;
+        text-align: center;
+        color: #ffffff;
+        font-size: clamp(1.15rem, 5vw, 1.75rem);
+        line-height: 1.15;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+        z-index: 10;
+        pointer-events: none;
+        overflow-wrap: break-word;
+      }
+
+      /* Botones táctiles para cambiar de imagen */
+      .controles {
+        position: absolute;
+        bottom: 22%;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 14px;
+        z-index: 15;
+      }
+
+      .controles button {
+        background: rgba(220, 20, 60, 0.85);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        cursor: pointer;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          background 0.3s,
+          transform 0.15s;
+        touch-action: manipulation;
+      }
+
+      .controles button:hover,
+      .controles button:active {
+        background: #dc143c;
+        transform: scale(0.95);
+      }
+
+      /* Ajustes finos para celulares muy pequeños */
+      @media (max-width: 360px) {
+        .corazon-wrapper {
+          width: 92vw;
+        }
+
+        .controles {
+          bottom: 20%;
+          gap: 10px;
+        }
+
+        .controles button {
+          width: 32px;
+          height: 32px;
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="libro">
+      <div class="paginas">
+        <!-- PÁGINA 1: PORTADA -->
+        <section class="pagina portada">
+          <div class="sello">🎓</div>
+          <h1>¡Felicitaciones, Abril !</h1>
+          <p>Un librito hecho solo para ti.</p>
+        </section>
+
+        <!-- PÁGINA 2: CARTA -->
+        <section class="pagina">
+          <h2>Para ti</h2>
+          <p>
+            Primero que todo, merece 100% las felicitaciones por todos los
+            logros que ha conseguido este año. Se que suena cliche pero
+            graduarse es una forma de materializar cada paso que haz dado no
+            solo durante el año, si no durante tu vida.
+          </p>
+          <p>
+            Puede parecer facil pasar un año más, pero, es gracias a todo el
+            esfuerzo que has hecho durante el año que hoy te estas graduando.
+            Los profesores pueden ser (son) estresantes, y a pesar de todo eso
+            seguiste adelante.
+          </p>
+        </section>
+
+        <!-- PÁGINA 3: FOTO GRANDE -->
+        <section class="pagina">
+          <div class="foto">
+            <span>Tu foto aquí</span>
+            <img
+              src="fotos/bienal1.jpeg"
+              alt="Foto de nosotras"
+              onerror="this.remove()"
+            />
+          </div>
+          <p class="pie">Bienal 2025.</p>
+        </section>
+
+        <!-- PÁGINA 4: RECUERDO + DOS FOTOS -->
+        <section class="pagina">
+          <h2>Gracias por estar a mi lado</h2>
+          <p>
+            Todavia recuerdo el día que me doblo mi bracito, que le tire un
+            esfero, que fuimos a la bienal o que fuimos a jazz al parque.
+            <br />
+            Aprecio en mi corazon cada recuerdo a su lado, aunque sea el mas
+            "insignificante" puede estar segura que para mi significo mucho.
+          </p>
+          <div class="dos">
+            <div class="foto">
+              <span>Foto 2</span
+              ><img src="fotos/pizza1.png" alt="" onerror="this.remove()" />
+            </div>
+            <div class="foto">
+              <span>Foto 3</span
+              ><img src="fotos/spiderman.jpeg" alt="" onerror="this.remove()" />
+            </div>
+          </div>
+        </section>
+
+        <!-- PÁGINA NUEVA -->
+
+        <section class="pagina">
+          <!-- Definición vectorial SVG de la silueta del corazón -->
+          <svg width="0" height="0">
+            <defs>
+              <clipPath id="clip-corazon" clipPathUnits="objectBoundingBox">
+                <path
+                  d="M 0.5,0.96 C 0.5,0.96 0.02,0.66 0.02,0.32 C 0.02,0.13 0.17,0.02 0.33,0.02 C 0.42,0.02 0.48,0.07 0.5,0.14 C 0.52,0.07 0.58,0.02 0.67,0.02 C 0.83,0.02 0.98,0.13 0.98,0.32 C 0.98,0.66 0.5,0.96 0.5,0.96 Z"
+                />
+              </clipPath>
+            </defs>
+          </svg>
+
+          <!-- Contenedor animado -->
+          <div class="corazon-wrapper">
+            <div class="corazon-forma">
+              <!-- Carrusel -->
+              <div class="carrusel" id="carrusel">
+                <img
+                  class="slide activo"
+                  src="fotos/jazz.jpeg"
+                  alt="Imagen 1"
+                />
+                <img class="slide" src="fotos/pizza2.jpeg" alt="Imagen 2" />
+                <img class="slide" src="fotos/crea.jpeg" alt="Imagen 3" />
+                <img class="slide" src="fotos/cuchillo.jpeg" alt="Imagen 4" />
+                <img class="slide" src="fotos/maderajazz.jpg" alt="Imagen 5" />
+              </div>
+
+              <!-- Filtro rojo escarlata -->
+              <div class="filtro-escarlata"></div>
+
+              <!-- Título editable -->
+              <h1 class="titulo-corazon">Dejaste huella en mi</h1>
+
+              <!-- Botones de navegación -->
+              <div class="controles">
+                <button onclick="cambiarSlide(-1)" aria-label="Imagen anterior">
+                  &#10094;
+                </button>
+                <button onclick="cambiarSlide(1)" aria-label="Siguiente imagen">
+                  &#10095;
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PÁGINA 5: FOTO ANCHA + FRASE -->
+        <section class="pagina">
+          <div class="foto ancha">
+            <img src="fotos/cisco.jpg" alt="" onerror="this.remove()" />
+          </div>
+          <h2>Lo lograste.</h2>
+          <p>
+            Desde que la vi, sabia que era buena idea conocerla, desde lejos se
+            ve lo buena persona que eres. Y si te llegan cosas buenas no es al
+            azar, es porque te las mereces.
+            <br />
+            Siempre supe que serias capaz de llegar a donde se lo proponga. Y
+            aunque muchas cosas puede que no se den, se que siempre lo
+            intentaste lo mas que pudiste, porque si algo aprendi de ti, es a no
+            rendirme nunca.
+          </p>
+        </section>
+
+        <!-- PÁGINA Adicional -->
+
+        <section class="pagina">
+          <h2>Siendo personal</h2>
+          <p>
+            No se exactamente en que momento me hice tan cercano a ti, no se que
+            es lo que me hace sentir tan en paz y seguro cuando hablo asi sea un
+            segundo contigo.
+            <br />
+            No hay una palabra en español que lo describa, pero en griego hay
+            una muy profunda para el amor de amigos, Philia (Φιλία), basicamente
+            es un afecto profundo de camaraderia, cariño y amistad.
+            <br />
+            Pero Aristóteles lo analizo aun más y describio la Philia en 3. Por
+            utilidad, por placer y por virtud. No me alcanza la carta para
+            explicarlos del todo jsjsjsjjs. pero en resumen, siento que la
+            Philia por virtud es la que mejor describe lo que siento por usted.
+            <br />
+            No se si usted lo vea igual. Perdon si me pongo trasendental o algo
+            pero de verdad siento una muy buena amistad contigo.
+          </p>
+        </section>
+
+        <section class="pagina">
+          <p>
+            Guardo muchas cosas para mi, pero me siento tan comodo contandole
+            tantas cosas. A veces extraño hablar todos los días de un tema más
+            estupido que el anterior, tener fotos de Nala y Odin en mi celular,
+            que me regañen por trasnochar hablando con usted o el siemple hecho
+            de jugar a plato, todavia lo tengo en mi celular esperando el día
+            que volvamos a jugar.
+            <br />
+            Se que los tiempos cambian, y con esto no quiero hacerla sentir que
+            volvamos a eso, para mi esta bien, solo quiero que de verdad sepa
+            que aprecio mucho que me permita compartir algo de mi vida con
+            usted, se que soy aburrido y no es muy chevere hablar todo el tiempo
+            conmigo. Pero, usted siempre me escuchaba cuando lo hacia.
+            <br />
+            No tengo forma de agradecerle todo lo que ha hecho por mi. Se que
+            queria un ramo de flores, y de verdad me apena mucho no poder
+            darselo, usted se merece eso y mucho mas Abril. Nunca voy a
+            encontrar la forma de agradecerle todo lo que usted significa para
+            mi.
+          </p>
+        </section>
+
+        <!-- flor -->
+
+        <section class="pagina">
+          <div class="ramo-flores-container">
+            <style>
+              .ramo-flores-container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 100%;
+                padding: 16px;
+                box-sizing: border-box;
+                overflow: hidden;
+              }
+
+              .ramo-svg {
+                width: min(92vw, 420px);
+                height: auto;
+                display: block;
+                filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.45));
+                transform-origin: 50% 92%;
+                animation: brisaRamo 4.5s ease-in-out infinite;
+              }
+
+              /* Movimiento sutil como si le diera una brisa suave */
+              @keyframes brisaRamo {
+                0%,
+                100% {
+                  transform: rotate(0deg) translateY(0);
+                }
+                50% {
+                  transform: rotate(1.5deg) translateY(-3px);
+                }
+              }
+
+              /* Animación individual sutil para las flores principales */
+              .flor-principal {
+                transform-box: fill-box;
+                transform-origin: center;
+                animation: respirarFlor 3.5s ease-in-out infinite alternate;
+              }
+
+              .flor-principal:nth-child(2n) {
+                animation-delay: 0.7s;
+              }
+
+              .flor-principal:nth-child(3n) {
+                animation-delay: 1.4s;
+              }
+
+              @keyframes respirarFlor {
+                0% {
+                  transform: scale(1);
+                }
+                100% {
+                  transform: scale(1.035);
+                }
+              }
+            </style>
+
+            <svg
+              class="ramo-svg"
+              viewBox="0 0 400 480"
+              xmlns="http://www.w3.org/2000/svg"
+              role="img"
+              aria-label="Ramo de flores"
+            >
+              <defs>
+                <!-- Degradados para papel envoltorio -->
+                <linearGradient
+                  id="papelTrasero"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="100%"
+                >
+                  <stop offset="0%" stop-color="#f7e7ce" />
+                  <stop offset="50%" stop-color="#ebd2b0" />
+                  <stop offset="100%" stop-color="#d4b48c" />
+                </linearGradient>
+
+                <linearGradient
+                  id="papelFrontalIzq"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="100%"
+                >
+                  <stop offset="0%" stop-color="#fff4e4" stop-opacity="0.95" />
+                  <stop
+                    offset="100%"
+                    stop-color="#dec09a"
+                    stop-opacity="0.98"
+                  />
+                </linearGradient>
+
+                <linearGradient
+                  id="papelFrontalDer"
+                  x1="100%"
+                  y1="0%"
+                  x2="0%"
+                  y2="100%"
+                >
+                  <stop offset="0%" stop-color="#f5e1c5" stop-opacity="0.95" />
+                  <stop
+                    offset="100%"
+                    stop-color="#cba97e"
+                    stop-opacity="0.98"
+                  />
+                </linearGradient>
+
+                <!-- Degradados para rosas escarlata y carmesí -->
+                <radialGradient id="rosaEscarlata" cx="40%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#ff4d6d" />
+                  <stop offset="55%" stop-color="#dc143c" />
+                  <stop offset="100%" stop-color="#800920" />
+                </radialGradient>
+
+                <radialGradient id="rosaIntensa" cx="45%" cy="40%" r="60%">
+                  <stop offset="0%" stop-color="#ff758f" />
+                  <stop offset="50%" stop-color="#c9184a" />
+                  <stop offset="100%" stop-color="#590d22" />
+                </radialGradient>
+
+                <!-- Degradados para rosas pastel / durazno -->
+                <radialGradient id="rosaPastel" cx="40%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#fff0f3" />
+                  <stop offset="55%" stop-color="#ffccd5" />
+                  <stop offset="100%" stop-color="#ff8fa3" />
+                </radialGradient>
+
+                <!-- Degradados para hojas y tallos -->
+                <linearGradient
+                  id="hojaVerde"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="100%"
+                >
+                  <stop offset="0%" stop-color="#52b788" />
+                  <stop offset="60%" stop-color="#2d6a4f" />
+                  <stop offset="100%" stop-color="#1b4332" />
+                </linearGradient>
+
+                <!-- Degradado cinta escarlata -->
+                <linearGradient
+                  id="cintaRoja"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="0%"
+                >
+                  <stop offset="0%" stop-color="#9e0b28" />
+                  <stop offset="50%" stop-color="#dc143c" />
+                  <stop offset="100%" stop-color="#800920" />
+                </linearGradient>
+
+                <!-- Definición reutilizable de Rosa Detallada -->
+                <g id="rosa-escarlata-tpl">
+                  <!-- Pétalos exteriores -->
+                  <path
+                    d="M0,-42 C24,-45 45,-25 40,0 C48,22 25,44 0,40 C-25,44 -48,22 -40,0 C-45,-25 -24,-45 0,-42 Z"
+                    fill="url(#rosaEscarlata)"
+                  />
+                  <!-- Pétalos medios -->
+                  <path
+                    d="M-28,-18 C-15,-36 18,-36 28,-16 C36,2 22,28 0,28 C-22,28 -36,2 -28,-18 Z"
+                    fill="url(#rosaIntensa)"
+                    opacity="0.92"
+                  />
+                  <path
+                    d="M-22,-10 C-10,-26 14,-26 22,-10 C28,5 15,22 0,22 C-15,22 -28,5 -22,-10 Z"
+                    fill="url(#rosaEscarlata)"
+                  />
+                  <!-- Espiral central -->
+                  <path
+                    d="M-12,-4 C-8,-16 10,-16 13,-4 C16,7 5,15 -4,12 C-12,9 -13,-2 -5,-6 C2,-9 8,-3 5,3 C2,7 -4,5 -3,0"
+                    fill="none"
+                    stroke="#4a0413"
+                    stroke-width="2.3"
+                    stroke-linecap="round"
+                    opacity="0.75"
+                  />
+                  <path
+                    d="M-8,-2 C-4,-11 7,-11 9,-2 C11,5 3,10 -3,8"
+                    fill="none"
+                    stroke="#ff8fa3"
+                    stroke-width="1.3"
+                    stroke-linecap="round"
+                    opacity="0.65"
+                  />
+                </g>
+
+                <g id="rosa-pastel-tpl">
+                  <path
+                    d="M0,-36 C20,-38 38,-20 34,0 C40,18 20,37 0,34 C-20,37 -40,18 -34,0 C-38,-20 -20,-38 0,-36 Z"
+                    fill="url(#rosaPastel)"
+                  />
+                  <path
+                    d="M-22,-14 C-12,-28 14,-28 22,-12 C28,2 16,22 0,22 C-16,22 -28,2 -22,-14 Z"
+                    fill="#ffb3c1"
+                    opacity="0.85"
+                  />
+                  <path
+                    d="M-10,-3 C-6,-13 8,-13 11,-3 C13,6 4,12 -3,9 C-10,7 -10,-1 -4,-5 C1,-7 6,-2 4,2"
+                    fill="none"
+                    stroke="#c9184a"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    opacity="0.65"
+                  />
+                </g>
+
+                <!-- Definición reutilizable de Flor Blanca / Margarita -->
+                <g id="margarita-tpl">
+                  <g fill="#ffffff" stroke="#e9ecef" stroke-width="0.8">
+                    <ellipse cx="0" cy="-16" rx="5.5" ry="13" />
+                    <ellipse cx="0" cy="16" rx="5.5" ry="13" />
+                    <ellipse cx="-16" cy="0" rx="13" ry="5.5" />
+                    <ellipse cx="16" cy="0" rx="13" ry="5.5" />
+                    <ellipse
+                      cx="-11.5"
+                      cy="-11.5"
+                      rx="5.5"
+                      ry="13"
+                      transform="rotate(-45 -11.5 -11.5)"
+                    />
+                    <ellipse
+                      cx="11.5"
+                      cy="11.5"
+                      rx="5.5"
+                      ry="13"
+                      transform="rotate(-45 11.5 11.5)"
+                    />
+                    <ellipse
+                      cx="11.5"
+                      cy="-11.5"
+                      rx="5.5"
+                      ry="13"
+                      transform="rotate(45 11.5 -11.5)"
+                    />
+                    <ellipse
+                      cx="-11.5"
+                      cy="11.5"
+                      rx="5.5"
+                      ry="13"
+                      transform="rotate(45 -11.5 11.5)"
+                    />
+                  </g>
+                  <circle cx="0" cy="0" r="7.5" fill="#ffb703" />
+                  <circle cx="0" cy="0" r="4.5" fill="#fb8500" />
+                </g>
+              </defs>
+
+              <!-- 1. Papel envoltorio trasero -->
+              <path
+                d="M 65,175 Q 200,85 335,175 L 235,365 L 165,365 Z"
+                fill="url(#papelTrasero)"
+                stroke="#c6a278"
+                stroke-width="1.5"
+              />
+              <path
+                d="M 105,135 Q 200,70 295,135 L 225,355 L 175,355 Z"
+                fill="#fffaf0"
+                opacity="0.55"
+              />
+
+              <!-- 2. Tallos inferiores -->
+              <g stroke="#2d6a4f" stroke-width="5.5" stroke-linecap="round">
+                <line x1="150" y1="240" x2="215" y2="445" />
+                <line x1="175" y1="230" x2="202" y2="452" />
+                <line x1="200" y1="220" x2="195" y2="455" />
+                <line x1="225" y1="230" x2="188" y2="450" />
+                <line x1="250" y1="240" x2="178" y2="442" />
+              </g>
+
+              <!-- 3. Follaje y hojas verdes detrás de las flores -->
+              <g fill="url(#hojaVerde)">
+                <path
+                  d="M 115,215 C 75,195 65,160 95,145 C 120,155 130,185 115,215 Z"
+                />
+                <path
+                  d="M 285,215 C 325,195 335,160 305,145 C 280,155 270,185 285,215 Z"
+                />
+                <path
+                  d="M 145,155 C 125,115 140,85 165,95 C 180,115 170,140 145,155 Z"
+                />
+                <path
+                  d="M 255,155 C 275,115 260,85 235,95 C 220,115 230,140 255,155 Z"
+                />
+                <path d="M 200,130 C 185,90 215,90 200,130 Z" />
+                <path
+                  d="M 95,245 C 60,235 55,205 85,195 C 105,205 110,225 95,245 Z"
+                />
+                <path
+                  d="M 305,245 C 340,235 345,205 315,195 C 295,205 290,225 305,245 Z"
+                />
+              </g>
+
+              <!-- Ramitas de gipsofila (florecitas blancas pequeñas) -->
+              <g fill="#ffffff">
+                <circle cx="112" cy="142" r="4.5" />
+                <circle cx="124" cy="132" r="3.5" />
+                <circle cx="102" cy="154" r="3.5" />
+                <circle cx="288" cy="142" r="4.5" />
+                <circle cx="276" cy="132" r="3.5" />
+                <circle cx="298" cy="154" r="3.5" />
+                <circle cx="198" cy="108" r="4.5" />
+                <circle cx="212" cy="114" r="3.5" />
+                <circle cx="185" cy="116" r="3.5" />
+                <circle cx="135" cy="245" r="4" />
+                <circle cx="265" cy="245" r="4" />
+              </g>
+
+              <!-- 4. Arreglo principal de flores -->
+              <g>
+                <!-- Fila superior -->
+                <use
+                  href="#rosa-pastel-tpl"
+                  x="155"
+                  y="145"
+                  class="flor-principal"
+                />
+                <use
+                  href="#rosa-pastel-tpl"
+                  x="245"
+                  y="145"
+                  class="flor-principal"
+                />
+                <use
+                  href="#rosa-escarlata-tpl"
+                  x="200"
+                  y="135"
+                  class="flor-principal"
+                />
+
+                <!-- Fila media -->
+                <use
+                  href="#margarita-tpl"
+                  x="115"
+                  y="185"
+                  class="flor-principal"
+                />
+                <use
+                  href="#margarita-tpl"
+                  x="285"
+                  y="185"
+                  class="flor-principal"
+                />
+                <use
+                  href="#rosa-escarlata-tpl"
+                  x="160"
+                  y="195"
+                  class="flor-principal"
+                />
+                <use
+                  href="#rosa-escarlata-tpl"
+                  x="240"
+                  y="195"
+                  class="flor-principal"
+                />
+
+                <!-- Centro protagonista -->
+                <use
+                  href="#rosa-pastel-tpl"
+                  x="200"
+                  y="188"
+                  transform="scale(1.08) translate(-15 -14)"
+                  class="flor-principal"
+                />
+
+                <!-- Fila inferior -->
+                <use
+                  href="#rosa-pastel-tpl"
+                  x="135"
+                  y="238"
+                  class="flor-principal"
+                />
+                <use
+                  href="#rosa-pastel-tpl"
+                  x="265"
+                  y="238"
+                  class="flor-principal"
+                />
+                <use
+                  href="#rosa-escarlata-tpl"
+                  x="200"
+                  y="242"
+                  class="flor-principal"
+                />
+                <use
+                  href="#margarita-tpl"
+                  x="168"
+                  y="262"
+                  class="flor-principal"
+                />
+                <use
+                  href="#margarita-tpl"
+                  x="232"
+                  y="262"
+                  class="flor-principal"
+                />
+              </g>
+
+              <!-- 5. Solapas frontales del papel envoltorio -->
+              <path
+                d="M 65,175 L 185,355 L 222,355 L 135,235 Z"
+                fill="url(#papelFrontalIzq)"
+                stroke="#cba97e"
+                stroke-width="1.2"
+              />
+              <path
+                d="M 335,175 L 215,355 L 178,355 L 265,235 Z"
+                fill="url(#papelFrontalDer)"
+                stroke="#b89365"
+                stroke-width="1.2"
+              />
+
+              <!-- 6. Lazo de cinta escarlata en el amarre -->
+              <g transform="translate(200, 348)">
+                <!-- Cintas colgantes -->
+                <path
+                  d="M -8,6 Q -28,45 -42,82 L -26,76 L -20,88 Q -10,48 -2,8 Z"
+                  fill="url(#cintaRoja)"
+                />
+                <path
+                  d="M 8,6 Q 28,45 42,82 L 26,76 L 20,88 Q 10,48 2,8 Z"
+                  fill="url(#cintaRoja)"
+                />
+                <!-- Orejas del moño -->
+                <path
+                  d="M -5,0 C -45,-28 -55,18 -6,6 Z"
+                  fill="url(#cintaRoja)"
+                  stroke="#70071c"
+                  stroke-width="1"
+                />
+                <path
+                  d="M 5,0 C 45,-28 55,18 6,6 Z"
+                  fill="url(#cintaRoja)"
+                  stroke="#70071c"
+                  stroke-width="1"
+                />
+                <!-- Banda envolvente y nudo -->
+                <rect
+                  x="-26"
+                  y="-6"
+                  width="52"
+                  height="13"
+                  rx="6"
+                  fill="url(#cintaRoja)"
+                />
+                <rect
+                  x="-9"
+                  y="-9"
+                  width="18"
+                  height="19"
+                  rx="5"
+                  fill="#ff4d6d"
+                  stroke="#800920"
+                  stroke-width="1.5"
+                />
+              </g>
+            </svg>
+          </div>
+          <h2>
+            No es lo que queria dar en este dia especial, pero son todas para
+            ti.
+          </h2>
+        </section>
+
+        <!-- PÁGINA 6: FINAL -->
+        <section class="pagina" style="text-align: center">
+          <h2>Te quiero mucho</h2>
+          <p>
+            Se que no lo digo muy seguido, y para mi suena raro decirlo.
+            <br />
+            Pero es que de verdad lo siento, agradezco demasiado tu amistad, ya
+            no soy capaz de imaginar una realidad donde aunque sea no nos
+            hablemos.
+            <br />
+            Lamento mucho no siempre ser el mejor amigo que puedas tener, pero,
+            no logro imaginar una mejor amiga que tu.
+            <br />
+            no se tutearla muy bien pero no me voy a cansar de decirselo, de
+            verdad te quiero Abril.
+          </p>
+          <p class="pie">Con cariño, Fabiam :D</p>
+          <div class="graduada-confeti-section">
+            <style>
+              .graduada-confeti-section {
+                position: relative;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 100%;
+                padding: 24px 16px;
+                box-sizing: border-box;
+                overflow: hidden;
+              }
+
+              #canvas-confeti-graduada {
+                position: fixed;
+                inset: 0;
+                width: 100vw;
+                height: 100dvh;
+                pointer-events: none;
+                z-index: 9999;
+              }
+
+              .btn-felicidades-graduada {
+                position: relative;
+                z-index: 2;
+                width: min(90vw, 340px);
+                min-height: 52px;
+                padding: 14px 24px;
+                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+                font-size: clamp(1rem, 4.5vw, 1.2rem);
+                font-weight: 700;
+                letter-spacing: 0.4px;
+                color: #ffffff;
+                background: linear-gradient(135deg, #f0a92e, #f8a81e);
+                border: 2px solid rgba(255, 255, 255, 0.35);
+                border-radius: 999px;
+                box-shadow: 0 10px 24px #604516;
+                cursor: pointer;
+                touch-action: manipulation;
+                -webkit-tap-highlight-color: transparent;
+                transition:
+                  transform 0.18s ease,
+                  box-shadow 0.18s ease,
+                  filter 0.18s ease;
+              }
+
+              .btn-felicidades-graduada:hover {
+                filter: brightness(1.06);
+                box-shadow: 0 12px 28px #f3a92a;
+              }
+
+              .btn-felicidades-graduada:active {
+                transform: scale(0.95);
+                box-shadow: 0 5px 14px #8c641e;
+              }
+            </style>
+
+            <canvas id="canvas-confeti-graduada" aria-hidden="true"></canvas>
+
+            <button
+              type="button"
+              class="btn-felicidades-graduada"
+              id="btn-graduada"
+            >
+              Felicidades graduada
+            </button>
+
+            <script>
+              (function () {
+                const boton = document.getElementById("btn-graduada");
+                const canvas = document.getElementById(
+                  "canvas-confeti-graduada",
+                );
+                const ctx = canvas.getContext("2d");
+
+                let particulas = [];
+                let animacionId = null;
+
+                const colores = [
+                  "#dc143c", // Rojo escarlata
+                  "#ff4d6d", // Rosa coral
+                  "#ffd166", // Dorado
+                  "#06d6a0", // Esmeralda
+                  "#4cc9f0", // Azul cielo
+                  "#ffffff", // Blanco
+                ];
+
+                function ajustarCanvas() {
+                  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                  canvas.width = window.innerWidth * dpr;
+                  canvas.height = window.innerHeight * dpr;
+                  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+
+                ajustarCanvas();
+                window.addEventListener("resize", ajustarCanvas, {
+                  passive: true,
+                });
+
+                function lanzarConfeti(origenX, origenY) {
+                  const esMovil = window.innerWidth < 600;
+                  const cantidad = esMovil ? 85 : 130;
+
+                  for (let i = 0; i < cantidad; i++) {
+                    const angulo =
+                      -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.85;
+                    const velocidad = (esMovil ? 5 : 7) + Math.random() * 8;
+
+                    particulas.push({
+                      x: origenX + (Math.random() - 0.5) * 30,
+                      y: origenY,
+                      vx: Math.cos(angulo) * velocidad,
+                      vy: Math.sin(angulo) * velocidad - 2,
+                      ancho: 6 + Math.random() * 6,
+                      alto: 4 + Math.random() * 5,
+                      color:
+                        colores[Math.floor(Math.random() * colores.length)],
+                      rotacion: Math.random() * Math.PI * 2,
+                      velRotacion: (Math.random() - 0.5) * 0.25,
+                      gravedad: 0.24 + Math.random() * 0.1,
+                      resistencia: 0.985,
+                      opacidad: 1,
+                    });
+                  }
+
+                  if (!animacionId) {
+                    animar();
+                  }
+                }
+
+                function animar() {
+                  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+                  particulas = particulas.filter(
+                    (p) => p.opacidad > 0.02 && p.y < window.innerHeight + 30,
+                  );
+
+                  for (const p of particulas) {
+                    p.vx *= p.resistencia;
+                    p.vy = p.vy * p.resistencia + p.gravedad;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rotacion += p.velRotacion;
+
+                    if (p.y > window.innerHeight * 0.78) {
+                      p.opacidad -= 0.025;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.opacidad);
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotacion);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.ancho / 2, -p.alto / 2, p.ancho, p.alto);
+                    ctx.restore();
+                  }
+
+                  if (particulas.length > 0) {
+                    animacionId = requestAnimationFrame(animar);
+                  } else {
+                    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                    animacionId = null;
+                  }
+                }
+
+                boton.addEventListener("click", function () {
+                  const rect = boton.getBoundingClientRect();
+                  const centroX = rect.left + rect.width / 2;
+                  const centroY = rect.top + rect.height / 2;
+                  lanzarConfeti(centroX, centroY);
+                });
+              })();
+            </script>
+          </div>
+        </section>
+
+        <!-- AÑADIDO ANOCHE -->
+      </div>
+
+      <!-- Botones (fuera de las páginas, no se voltean) -->
+      <nav class="nav">
+        <button id="ant" aria-label="Página anterior">‹ Atrás</button>
+        <div class="puntos" aria-hidden="true"></div>
+        <button id="sig">Abrir</button>
+      </nav>
+    </main>
+
+    <script>
+      const paginas = [...document.querySelectorAll(".pagina")];
+      const ant = document.getElementById("ant");
+      const sig = document.getElementById("sig");
+      const puntos = document.querySelector(".puntos");
+      const ultima = paginas.length - 1;
+      let actual = 0;
+
+      paginas.forEach(() => puntos.appendChild(document.createElement("i")));
+
+      function mostrar() {
+        paginas.forEach((p, i) => {
+          p.classList.toggle("volteada", i < actual);
+          p.style.zIndex = paginas.length - i;
+          p.inert = i !== actual;
+        });
+        [...puntos.children].forEach((d, i) =>
+          d.classList.toggle("on", i === actual),
+        );
+        ant.disabled = actual === 0;
+        sig.textContent =
+          actual === 0
+            ? "Abrir"
+            : actual === ultima
+              ? "Volver al inicio"
+              : "Siguiente ›";
+      }
+
+      sig.onclick = () => {
+        actual = actual === ultima ? 0 : actual + 1;
+        mostrar();
+      };
+      ant.onclick = () => {
+        if (actual > 0) {
+          actual--;
+          mostrar();
+        }
+      };
+
+      // Deslizar con el dedo
+      let x0 = null;
+      document.addEventListener(
+        "touchstart",
+        (e) => (x0 = e.touches[0].clientX),
+        { passive: true },
+      );
+      document.addEventListener("touchend", (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0;
+        if (dx < -50 && actual < ultima) {
+          actual++;
+          mostrar();
+        }
+        if (dx > 50 && actual > 0) {
+          actual--;
+          mostrar();
+        }
+        x0 = null;
+      });
+
+      mostrar();
+
+      //extras
+
+      const slides = document.querySelectorAll(".slide");
+      let indiceActual = 0;
+
+      function mostrarSlide(indice) {
+        slides[indiceActual].classList.remove("activo");
+        indiceActual = (indice + slides.length) % slides.length;
+        slides[indiceActual].classList.add("activo");
+      }
+
+      function cambiarSlide(direccion) {
+        mostrarSlide(indiceActual + direccion);
+        reiniciarTemporizador();
+      }
+
+      // Cambio automático cada 3.5 segundos
+      let intervalo = setInterval(() => mostrarSlide(indiceActual + 1), 3500);
+
+      function reiniciarTemporizador() {
+        clearInterval(intervalo);
+        intervalo = setInterval(() => mostrarSlide(indiceActual + 1), 3500);
+      }
+    </script>
+  </body>
+</html>
